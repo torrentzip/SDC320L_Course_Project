@@ -1,9 +1,10 @@
 // Torren Moore
-// Date: 11/17/2026
-// SDC320L Course Project - Week 1 Demo
+// Date: 11/25/2026
+// SDC320L Course Project - Week 2 Demo
 // File: ShopManager.cs
 // Purpose: ShopManager is a salaried employee. It demonstrates inheritance by
-//          deriving from Employee.
+//          deriving from Employee, and polymorphism by overriding the pay
+//          methods that Employee requires through the IPayable interface.
 
 using System;
 
@@ -33,10 +34,17 @@ public class ShopManager : Employee
         get { return "Salaried"; }
     }
 
-    // Salaried pay: the yearly salary split into 52 weeks
+    // POLYMORPHISM: the salaried version of CalculateWeeklyPay.
+    // The yearly salary is split into 52 weeks.
     public override decimal CalculateWeeklyPay()
     {
         return annualSalary / 52;
+    }
+
+    // POLYMORPHISM: the salaried version of GetPayDetails
+    public override string GetPayDetails()
+    {
+        return "Salaried: " + annualSalary.ToString("C") + " per year divided by 52 weeks";
     }
 
     public override string ToString()

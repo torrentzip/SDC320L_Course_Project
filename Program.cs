@@ -1,12 +1,12 @@
 // Torren Moore
-// Date: 11/17/2026
-// SDC320L Course Project - Week 1 Demo
+// Date: 11/25/2026
+// SDC320L Course Project - Week 2 Demo
 // File: Program.cs
-// Purpose: Runs the Inkwell Studio Staff Manager demo. It shows a welcome
-//          message, creates sample employees, and lets the user display them.
-//          It demonstrates INHERITANCE (ShopManager, Apprentice, and
-//          TattooArtist all inherit from Employee) and COMPOSITION (each
-//          Employee contains a ContactInfo object).
+// Purpose: Runs the Inkwell Studio Staff Manager demo for Project Week 2. It
+//          shows a welcome message, creates sample employees, and lets the
+//          user display them or run a payroll report. It demonstrates the
+//          IPayable INTERFACE and POLYMORPHISM (the payroll report treats
+//          every employee as an IPayable, and each type works out its own pay).
 
 using System;
 using System.Collections.Generic;
@@ -37,6 +37,9 @@ public class Program
                 case "2":
                     ShowOneEmployee();
                     break;
+                case "3":
+                    RunPayrollReport();
+                    break;
                 case "0":
                     running = false;
                     break;
@@ -54,17 +57,18 @@ public class Program
     private static void ShowWelcome()
     {
         Console.WriteLine("==================================================");
-        Console.WriteLine(" PROJECT WEEK 1");
-        Console.WriteLine(" Inheritance, Composition, and User Interactions");
+        Console.WriteLine(" PROJECT WEEK 2");
+        Console.WriteLine(" Software Design: Interfaces and Polymorphism");
         Console.WriteLine(" Inkwell Studio Staff Manager");
         Console.WriteLine(" By Torren Moore");
         Console.WriteLine("==================================================");
         Console.WriteLine();
         Console.WriteLine("Welcome to Inkwell Studio! This program keeps track of the");
-        Console.WriteLine("people who work at the shop.");
+        Console.WriteLine("people who work at the shop and works out their weekly pay.");
         Console.WriteLine();
         Console.WriteLine("How to use it:");
         Console.WriteLine("  - Type the number of a menu option and press Enter.");
+        Console.WriteLine("  - Choose 3 to see the payroll report for the whole crew.");
         Console.WriteLine("  - Choose 0 at any time to quit.");
         Console.WriteLine();
     }
@@ -74,6 +78,7 @@ public class Program
         Console.WriteLine("----- MAIN MENU -----");
         Console.WriteLine("1. View all employees");
         Console.WriteLine("2. View one employee by ID");
+        Console.WriteLine("3. Run payroll report");
         Console.WriteLine("0. Quit");
         Console.Write("Enter your choice: ");
     }
@@ -106,6 +111,8 @@ public class Program
         Console.WriteLine(new string('-', 46));
         foreach (Employee e in staff)
         {
+            // POLYMORPHISM: CalculateWeeklyPay runs the version that belongs
+            // to each employee's actual type
             Console.WriteLine("{0,-4}{1,-18}{2,-12}{3,12}",
                 e.Id, e.FullName, e.EmployeeType, e.CalculateWeeklyPay().ToString("C"));
         }
@@ -137,5 +144,22 @@ public class Program
         }
 
         Console.WriteLine("No employee was found with ID " + id + ".");
+    }
+
+    // Builds the payroll report using the IPayable INTERFACE
+    private static void RunPayrollReport()
+    {
+        PayrollReport report = new PayrollReport();
+
+        // INTERFACE: each Employee is added as an IPayable. The report does
+        // not know or care which type of employee it is getting.
+        foreach (Employee e in staff)
+        {
+            report.Add(e);
+        }
+
+        // POLYMORPHISM: Print calls the same methods on every object, and each
+        // object responds with its own pay rule
+        report.Print();
     }
 }

@@ -1,9 +1,10 @@
 // Torren Moore
-// Date: 11/17/2026
-// SDC320L Course Project - Week 1 Demo
+// Date: 11/25/2026
+// SDC320L Course Project - Week 2 Demo
 // File: TattooArtist.cs
 // Purpose: TattooArtist is a commission employee. It demonstrates inheritance
-//          by deriving from Employee.
+//          by deriving from Employee, and polymorphism by overriding the pay
+//          methods that Employee requires through the IPayable interface.
 
 using System;
 
@@ -40,16 +41,24 @@ public class TattooArtist : Employee
         get { return "Commission"; }
     }
 
-    // Commission pay: a percentage of the week's sales
+    // POLYMORPHISM: the commission version of CalculateWeeklyPay.
+    // Pay is a percentage of the week's sales.
     public override decimal CalculateWeeklyPay()
     {
         return weeklySales * commissionRate;
+    }
+
+    // POLYMORPHISM: the commission version of GetPayDetails
+    public override string GetPayDetails()
+    {
+        return "Commission: " + weeklySales.ToString("C") + " in sales x "
+            + (commissionRate * 100).ToString("0.##") + "% commission";
     }
 
     public override string ToString()
     {
         return base.ToString() + Environment.NewLine
             + "    Weekly sales: " + weeklySales.ToString("C")
-            + ", Commission rate: " + (commissionRate * 100) + "%";
+            + ", Commission rate: " + (commissionRate * 100).ToString("0.##") + "%";
     }
 }

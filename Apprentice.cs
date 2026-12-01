@@ -1,9 +1,10 @@
 // Torren Moore
-// Date: 11/17/2026
-// SDC320L Course Project - Week 1 Demo
+// Date: 11/25/2026
+// SDC320L Course Project - Week 2 Demo
 // File: Apprentice.cs
 // Purpose: Apprentice is an hourly employee. It demonstrates inheritance by
-//          deriving from Employee.
+//          deriving from Employee, and polymorphism by overriding the pay
+//          methods that Employee requires through the IPayable interface.
 
 using System;
 
@@ -40,7 +41,8 @@ public class Apprentice : Employee
         get { return "Hourly"; }
     }
 
-    // Hourly pay: time and a half for any hours over 40 in a week
+    // POLYMORPHISM: the hourly version of CalculateWeeklyPay.
+    // Time and a half for any hours over 40 in a week.
     public override decimal CalculateWeeklyPay()
     {
         if (hoursWorked <= 40)
@@ -49,6 +51,19 @@ public class Apprentice : Employee
         }
         decimal overtimeHours = hoursWorked - 40;
         return (hourlyRate * 40) + (overtimeHours * hourlyRate * 1.5m);
+    }
+
+    // POLYMORPHISM: the hourly version of GetPayDetails
+    public override string GetPayDetails()
+    {
+        if (hoursWorked <= 40)
+        {
+            return "Hourly: " + hoursWorked + " hours at " + hourlyRate.ToString("C");
+        }
+        decimal overtimeHours = hoursWorked - 40;
+        decimal overtimeRate = hourlyRate * 1.5m;
+        return "Hourly: 40 regular hours at " + hourlyRate.ToString("C")
+            + " + " + overtimeHours + " overtime hours at " + overtimeRate.ToString("C");
     }
 
     public override string ToString()
