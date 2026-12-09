@@ -1,10 +1,11 @@
 // Torren Moore
-// Date: 11/25/2026
-// SDC320L Course Project - Week 2 Demo
+// Date: 12/09/2026
+// SDC320L Course Project - Week 3 Demo
 // File: TattooArtist.cs
-// Purpose: TattooArtist is a commission employee. It demonstrates inheritance
-//          by deriving from Employee, and polymorphism by overriding the pay
-//          methods that Employee requires through the IPayable interface.
+// Purpose: TattooArtist is a commission employee. In Week 3 it demonstrates
+//          overriding the abstract members of Employee (ABSTRACTION), three
+//          CONSTRUCTORS that chain to each other, and ACCESS SPECIFIERS (a
+//          private validation method and a private default rate).
 
 using System;
 
@@ -13,52 +14,94 @@ using System;
 /// </summary>
 public class TattooArtist : Employee
 {
+    // ACCESS SPECIFIER: private. Only TattooArtist needs the default rate.
+    private const decimal DefaultCommissionRate = 0.50m;
+
     private decimal weeklySales;
     private decimal commissionRate; // for example 0.60 means the artist keeps 60%
 
+    // CONSTRUCTOR 1 (full)
     public TattooArtist(int id, string firstName, string lastName,
         ContactInfo contact, decimal weeklySales, decimal commissionRate)
         : base(id, firstName, lastName, contact)
     {
+        RequireNotNegative(weeklySales, "Weekly sales");
+        CheckRate(commissionRate);
         this.weeklySales = weeklySales;
         this.commissionRate = commissionRate;
+    }
+
+    // CONSTRUCTOR 2 (overload): no commission rate given, so the default is used
+    public TattooArtist(int id, string firstName, string lastName,
+        ContactInfo contact, decimal weeklySales)
+        : this(id, firstName, lastName, contact, weeklySales, DefaultCommissionRate)
+    {
+    }
+
+    // CONSTRUCTOR 3 (overload): a new artist with no sales yet and the default rate
+    public TattooArtist(int id, string firstName, string lastName, ContactInfo contact)
+        : this(id, firstName, lastName, contact, 0m, DefaultCommissionRate)
+    {
     }
 
     public decimal WeeklySales
     {
         get { return weeklySales; }
-        set { weeklySales = value; }
+        set
+        {
+            RequireNotNegative(value, "Weekly sales");
+            weeklySales = value;
+        }
     }
 
     public decimal CommissionRate
     {
         get { return commissionRate; }
-        set { commissionRate = value; }
+        set
+        {
+            CheckRate(value);
+            commissionRate = value;
+        }
     }
 
+    // ABSTRACTION: overrides the abstract members from Employee
     public override string EmployeeType
     {
         get { return "Commission"; }
     }
 
-    // POLYMORPHISM: the commission version of CalculateWeeklyPay.
     // Pay is a percentage of the week's sales.
     public override decimal CalculateWeeklyPay()
     {
-        return weeklySales * commissionRate;
+        return RoundMoney(weeklySales * commissionRate);
     }
 
-    // POLYMORPHISM: the commission version of GetPayDetails
     public override string GetPayDetails()
     {
         return "Commission: " + weeklySales.ToString("C") + " in sales x "
             + (commissionRate * 100).ToString("0.##") + "% commission";
     }
 
-    public override string ToString()
+    public override string GetDuties()
     {
-        return base.ToString() + Environment.NewLine
-            + "    Weekly sales: " + weeklySales.ToString("C")
+        return "Designs custom pieces, tattoos clients, and keeps a clean station and client records.";
+    }
+
+    // ACCESS SPECIFIER: protected override. Still hidden from outside code.
+    protected override string GetExtraDetails()
+    {
+        return "    Weekly sales: " + weeklySales.ToString("C")
             + ", Commission rate: " + (commissionRate * 100).ToString("0.##") + "%";
+    }
+
+    // ACCESS SPECIFIER: private helper. A commission rate has to be between 0
+    // and 1 (0% to 100%). Both the constructor and the property use this check,
+    // and no other class needs it.
+    private static void CheckRate(decimal rate)
+    {
+        if (rate < 0m || rate > 1m)
+        {
+            throw new ArgumentException("Commission rate must be between 0 and 1 (for example 0.60 for 60%).");
+        }
     }
 }
